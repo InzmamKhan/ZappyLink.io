@@ -2,11 +2,7 @@
 
 > URL shortener with multi-base ID encoding and an in-memory DDoS rate limiter.
 
-**Live:** https://zappylink.vercel.app/ · **GitHub:** https://github.com/InzmamKhan/ZappyLink.io · **Demo:** _[Add demo video URL]_
-
-![ZappyLink.io Preview](docs/hero-screenshot.png)
-<!-- Replace with screenshot or GIF -->
-
+**Live:** https://zappylink.vercel.app/
 ---
 
 ## Problem & Solution
@@ -128,15 +124,3 @@ For PostgreSQL, export the DB vars below and run `mvn spring-boot:run`.
 | `RATE_LIMIT_MAX_IPS` | `50000` | Max tracked IPs in Caffeine |
 | `SHORT_URL_BASE` | `http://localhost:5173` | Base URL for returned short links |
 | `VITE_API_BASE_URL` | _(empty — uses proxy)_ | Frontend env: deployed backend URL |
-
----
-
-## Trade-offs & Future Improvements
-
-- **In-memory Caffeine limiter** → Fast and free, but single-node and wiped on restart. *Scale:* Redis + Lua scripts.
-- **Fixed-window counter** → Allows brief ~2× boundary bursts. *Scale:* Token-bucket or sliding window.
-- **Render cold starts** → Mitigated by mount-time `POST /api/heartbeat`. *Scale:* Always-on instance.
-- **Two-step DB write** → Extra flush round-trip for guaranteed unique IDs. *Scale:* Snowflake IDs or pre-allocated ranges.
-- **SPA `/{code}` redirect** → Loads bundle before redirecting. *Scale:* Vercel Edge Middleware → `/r/{code}` or edge KV cache.
-- **JWT in `localStorage`** → Simple cross-origin auth, higher XSS surface. *Scale:* `HttpOnly` + `Secure` + `SameSite` cookies + refresh rotation.
-- **`ddl-auto: update` & hot reads** → *Scale:* Flyway migrations (`validate`), composite index on `links(owner_id, click_count DESC)`, and read-through redirect caching with batched async click flushes.
